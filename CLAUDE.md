@@ -10,12 +10,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Checks
 
-There is no build step or automated test suite. For a syntax-only check without importing Vim or creating bytecode:
+There is no build step. Run the offline suite from the repository root:
 
 ```sh
-python3 -c "import ast, pathlib; ast.parse(pathlib.Path('pythonx/quickrun.py').read_text())"
+python3 -B -m unittest discover -s tests -v
 git diff --check
 ```
+
+The standard-library tests load a fake Vim module before importing the real helper. Temporary working directories cover config lookup, custom names, exact command contents, and error handling. `vim.command` only records calls; no configured command is executed.
+
+`.github/workflows/ci.yml` runs this suite on pushes, pull requests, and manual dispatch with Ubuntu and Python 3.12. It uses read-only repository permissions and installs no test dependencies. This does not check live Vim integration or Python 2.
 
 A runtime check requires Vim compiled with `+python` or `+python3` and the selected command's toolchain. Use a disposable directory and harmless explicit command mapping. Do not run `.quickrun` files, compiler/debugger mappings, or the Git mapping merely to inspect the plugin: they execute real commands. Python helper tests should stub `vim.command`.
 

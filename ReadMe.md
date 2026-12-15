@@ -62,14 +62,16 @@ Then, run `QuickRun`, you will run the command in your vim.
 
 ### Development
 
-There is no build step or automated test suite. A syntax-only check of the Python helper is:
+Run the offline regression suite from the repository root:
 
 ```sh
-python3 -c "import ast, pathlib; ast.parse(pathlib.Path('pythonx/quickrun.py').read_text())"
+python3 -B -m unittest discover -s tests -v
 git diff --check
 ```
 
-This does not test Vim integration or execute configured commands. See [CLAUDE.md](CLAUDE.md) for the architecture and safe runtime-check boundaries.
+The standard-library tests import the real Python helper with a fake Vim module. They use temporary working directories to check config lookup, custom filenames, exact command contents, and error handling. Commands are recorded, never executed; no dependency installation or Vim process is needed.
+
+GitHub Actions runs this suite on pushes, pull requests, and manual dispatch with Ubuntu and Python 3.12, using read-only repository permissions. This does not test live Vim integration or Python 2. See [CLAUDE.md](CLAUDE.md) for the architecture and safe runtime-check boundaries.
 
 ### License
 See [@LICENSE](./LICENSE)
